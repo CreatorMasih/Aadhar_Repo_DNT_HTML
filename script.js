@@ -167,6 +167,12 @@ async function createRecordRemote(record) {
 }
 
 async function createRecordFromForm() {
+  if (createRecordInProgress) return;
+  createRecordInProgress = true;
+
+  const saveButton = document.querySelector('#new-record-form .btn-save');
+  if (saveButton) saveButton.disabled = true;
+
   const data = {
     district: document.getElementById('new-district').value.trim(),
     block: document.getElementById('new-block').value.trim(),
@@ -190,6 +196,11 @@ async function createRecordFromForm() {
   } catch (error) {
     showToast('रिलेटेड एरर: ' + error.message);
     console.error(error);
+  } finally {
+    createRecordInProgress = false;
+    if (document.getElementById('new-record-form').style.display !== 'none' && saveButton) {
+      saveButton.disabled = false;
+    }
   }
 }
 
@@ -220,6 +231,8 @@ let currentPage = 1;
 const PAGE_SIZE = 50;
 let editingIdx = null;
 let selectedType = null;
+let saveEntryInProgress = false;
+let createRecordInProgress = false;
 
 // VIEWS
 function switchView(v) {
@@ -519,6 +532,8 @@ function validateEnrollment() {
 }
 
 function saveEntry() {
+  if (saveEntryInProgress) return;
+
   const rec = DATA.find(r => r.sno === editingIdx);
   if(!rec || !selectedType) return;
 
@@ -535,6 +550,10 @@ function saveEntry() {
     rec.remark = v; rec.aadhaar = ''; rec.enrollment = '';
   }
 
+  saveEntryInProgress = true;
+  const saveButton = document.getElementById('btn-save');
+  if (saveButton) saveButton.disabled = true;
+
   updateRecordRemote({
     sno: rec.sno,
     aadhaar: rec.aadhaar,
@@ -548,6 +567,13 @@ function saveEntry() {
   }).catch(error => {
     showToast('अपडेट में त्रुटि: ' + error.message);
     console.error(error);
+  }).finally(() => {
+    saveEntryInProgress = false;
+    if (document.getElementById('modal').style.display !== 'none') {
+      if (selectedType === 'aadhaar') validateAadhaar();
+      else if (selectedType === 'enrollment') validateEnrollment();
+      else if (selectedType) document.getElementById('btn-save').disabled = false;
+    }
   });
 }
 
