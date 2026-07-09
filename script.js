@@ -6,6 +6,7 @@ const API_BASE = (window.APP_API_BASE && window.APP_API_BASE.length)
   ? window.APP_API_BASE
   : 'https://script.google.com/macros/s/AKfycbxrIIDqx2WpvuxF-9fsGRG1xZdW2YRkcRkmL88t-aoQ_bxx5Xdz3sC_cvbhdLXQAU1_3w/exec';
 const LOCAL_STORAGE_KEY = 'aadhaar_entries_dantewada';
+const THEME_STORAGE_KEY = 'aadhaar_theme_dantewada';
 let DATA = [];
 
 async function apiGet(params) {
@@ -190,6 +191,27 @@ async function createRecordFromForm() {
     showToast('रिलेटेड एरर: ' + error.message);
     console.error(error);
   }
+}
+
+function applyTheme(theme) {
+  const resolvedTheme = theme === 'light' ? 'light' : 'dark';
+  document.body.dataset.theme = resolvedTheme;
+  localStorage.setItem(THEME_STORAGE_KEY, resolvedTheme);
+
+  const toggle = document.getElementById('theme-toggle');
+  if (toggle) {
+    toggle.textContent = resolvedTheme === 'light' ? '🌙 Dark' : '☀️ Light';
+  }
+}
+
+function toggleTheme() {
+  const nextTheme = document.body.dataset.theme === 'light' ? 'dark' : 'light';
+  applyTheme(nextTheme);
+}
+
+function initTheme() {
+  const savedTheme = localStorage.getItem(THEME_STORAGE_KEY) || 'light';
+  applyTheme(savedTheme);
 }
 
 // STATE
@@ -614,4 +636,5 @@ function exportCSV() {
 }
 
 // INIT
+initTheme();
 loadData();

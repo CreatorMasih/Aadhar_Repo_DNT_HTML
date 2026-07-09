@@ -4,19 +4,24 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>आधार डेटा एंट्री — दंतेवाड़ा</title>
+<link rel="icon" type="image/svg+xml" href="logo.svg">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
 <nav>
-  <div class="nav-brand">🏛 <span>दंतेवाड़ा</span> आधार सर्वे</div>
+  <div class="nav-brand">
+    <img src="logo.svg" alt="Dantewada District logo" class="nav-logo">
+    <div class="nav-brand-text"><span>दंतेवाड़ा</span> आधार सर्वे</div>
+  </div>
   <div class="nav-tabs">
     <div class="nav-tab active" onclick="switchView('dashboard')">📊 डैशबोर्ड</div>
     <div class="nav-tab" onclick="switchView('entry')">✍️ डेटा एंट्री</div>
     <div class="nav-tab" onclick="switchView('report')">📋 रिपोर्ट</div>
   </div>
   <div class="nav-right">
+    <button class="theme-toggle" id="theme-toggle" onclick="toggleTheme()">☀️ Light</button>
     <div class="progress-pill" id="nav-progress">⏳ लोड हो रहा है...</div>
   </div>
 </nav>
