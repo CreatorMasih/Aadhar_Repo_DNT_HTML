@@ -1,0 +1,5 @@
+# Local config (contains your Apps Script URL)
+config.js
+
+# Node modules (optional for proxy)
+node_modules/

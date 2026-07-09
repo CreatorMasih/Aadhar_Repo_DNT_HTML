@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>आधार डेटा एंट्री — दंतेवाड़ा</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<nav>
+  <div class="nav-brand">🏛 <span>दंतेवाड़ा</span> आधार सर्वे</div>
+  <div class="nav-tabs">
+    <div class="nav-tab active" onclick="switchView('dashboard')">📊 डैशबोर्ड</div>
+    <div class="nav-tab" onclick="switchView('entry')">✍️ डेटा एंट्री</div>
+    <div class="nav-tab" onclick="switchView('report')">📋 रिपोर्ट</div>
+  </div>
+  <div class="nav-right">
+    <div class="progress-pill" id="nav-progress">⏳ लोड हो रहा है...</div>
+  </div>
+</nav>
+
+<!-- DASHBOARD -->
+<div id="view-dashboard">
+  <div class="dash-wrap">
+    <div class="dash-title">आधार डेटा एंट्री डैशबोर्ड</div>
+    <div class="dash-subtitle">NCAER सर्वे — दंतेवाड़ा जिला, छत्तीसगढ़</div>
+
+    <div class="stat-grid">
+      <div class="stat-card blue">
+        <div class="stat-label">कुल सदस्य</div>
+        <div class="stat-value" id="s-total">7,418</div>
+        <div class="stat-sub">4 ब्लॉक · 165 ग्राम पंचायत</div>
+      </div>
+      <div class="stat-card green">
+        <div class="stat-label">आधार भरे</div>
+        <div class="stat-value" id="s-filled">0</div>
+        <div class="stat-sub" id="s-filled-pct">0% पूर्ण</div>
+      </div>
+      <div class="stat-card orange">
+        <div class="stat-label">शेष</div>
+        <div class="stat-value" id="s-pending">7,418</div>
+        <div class="stat-sub" id="s-pending-pct">100% बाकी</div>
+      </div>
+      <div class="stat-card yellow">
+        <div class="stat-label">केवल रिमार्क</div>
+        <div class="stat-value" id="s-remark">0</div>
+        <div class="stat-sub">आधार/एनरोलमेंट नहीं</div>
+      </div>
+    </div>
+
+    <div class="two-col">
+      <div class="dash-card">
+        <h3>📍 ब्लॉक-वार वितरण</h3>
+        <div id="block-bars"></div>
+      </div>
+      <div class="dash-card">
+        <h3>✅ ब्लॉक-वार प्रगति</h3>
+        <div id="block-progress"></div>
+      </div>
+    </div>
+
+    <div class="two-col">
+      <div class="dash-card">
+        <h3>👥 लिंग वितरण</h3>
+        <div id="gender-bars"></div>
+      </div>
+      <div class="dash-card">
+        <h3>📋 ब्लॉक विवरण</h3>
+        <table class="block-table">
+          <thead>
+            <tr>
+              <th>ब्लॉक</th>
+              <th>कुल</th>
+              <th>गाँव</th>
+              <th>भरे</th>
+              <th>%</th>
+            </tr>
+          </thead>
+          <tbody id="block-table-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="dash-card" style="margin-bottom:24px">
+      <h3>📊 एंट्री प्रकार (भरे हुए रिकॉर्ड में)</h3>
+      <div id="type-bars"></div>
+    </div>
+  </div>
+</div>
+
+<!-- DATA ENTRY -->
+<div id="view-entry">
+  <div class="entry-wrap">
+    <div class="search-bar">
+      <span class="filter-label">🔍</span>
+      <input type="text" id="search-input" placeholder="नाम, गाँव, मोबाइल खोजें..." oninput="applyFilters()">
+      <select id="filter-block" onchange="applyFilters()">
+        <option value="">सभी ब्लॉक</option>
+        <option>Dantewada</option>
+        <option>Geedam</option>
+        <option>Katekalyan</option>
+        <option>Kuakonda</option>
+      </select>
+      <select id="filter-status" onchange="applyFilters()">
+        <option value="">सभी स्थिति</option>
+        <option value="filled">भरे हुए</option>
+        <option value="empty">खाली</option>
+      </select>
+      <select id="filter-gender" onchange="applyFilters()">
+        <option value="">सभी लिंग</option>
+        <option value="Male">पुरुष</option>
+        <option value="Female">महिला</option>
+      </select>
+    </div>
+
+    <!-- New record form -->
+    <div style="margin:12px 0">
+      <button class="btn btn-save" onclick="toggleNewForm()" id="new-record-toggle">➕ नया रिकॉर्ड जोड़ें</button>
+    </div>
+    <div id="new-record-form" style="display:none; margin-bottom:16px;">
+      <div class="dash-card">
+        <h3>नया रिकॉर्ड जोड़ें</h3>
+        <div class="two-col">
+          <div>
+            <div class="form-group"><label class="form-label">District</label><input class="form-input" id="new-district"></div>
+            <div class="form-group"><label class="form-label">Block</label><input class="form-input" id="new-block"></div>
+            <div class="form-group"><label class="form-label">Gram Panchayat</label><input class="form-input" id="new-gp"></div>
+            <div class="form-group"><label class="form-label">Village</label><input class="form-input" id="new-village"></div>
+            <div class="form-group"><label class="form-label">Head of Family</label><input class="form-input" id="new-hof"></div>
+          </div>
+          <div>
+            <div class="form-group"><label class="form-label">Member Name</label><input class="form-input" id="new-member"></div>
+            <div class="form-group"><label class="form-label">Mobile</label><input class="form-input" id="new-mobile"></div>
+            <div class="form-group"><label class="form-label">Gender</label><select class="form-input" id="new-gender"><option value="">Select</option><option value="Male">Male</option><option value="Female">Female</option></select></div>
+            <div class="form-group"><label class="form-label">Age</label><input class="form-input" id="new-age" type="number"></div>
+            <div class="form-group"><label class="form-label">Aadhaar Number</label><input class="form-input" id="new-aadhaar" maxlength="12"></div>
+            <div class="form-group"><label class="form-label">Enrollment Number</label><input class="form-input" id="new-enrollment" maxlength="28"></div>
+          </div>
+        </div>
+        <div class="form-group"><label class="form-label">Remark</label><textarea class="form-input" id="new-remark"></textarea></div>
+        <div style="display:flex;gap:8px;justify-content:flex-end;"><button class="btn btn-cancel" onclick="toggleNewForm()">रद्द करें</button><button class="btn btn-save" onclick="createRecordFromForm()">💾 सहेजें</button></div>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <div class="table-header">
+        <h3>सदस्य सूची</h3>
+        <div class="table-info" id="table-info">लोड हो रहा है...</div>
+      </div>
+      <div style="overflow-x:auto">
+        <table class="records-table">
+          <thead>
+            <tr>
+              <th>क्र.</th>
+              <th>ब्लॉक</th>
+              <th>ग्राम पंचायत</th>
+              <th>गाँव</th>
+              <th>परिवार मुखिया</th>
+              <th>सदस्य</th>
+              <th>लिंग / आयु</th>
+              <th>स्थिति</th>
+              <th>कार्य</th>
+            </tr>
+          </thead>
+          <tbody id="records-tbody"></tbody>
+        </table>
+      </div>
+      <div class="pagination" id="pagination"></div>
+    </div>
+  </div>
+</div>
+
+<!-- REPORT -->
+<div id="view-report">
+  <div class="report-wrap">
+    <div class="report-head">
+      <h1>📋 आधार डेटा एंट्री रिपोर्ट</h1>
+      <p>NCAER सर्वे — दंतेवाड़ा जिला, छत्तीसगढ़ | रिपोर्ट दिनांक: <span id="report-date"></span></p>
+      <div class="report-meta">
+        <div class="report-meta-item"><div class="rml">कुल सदस्य</div><div class="rmv" id="rm-total">7,418</div></div>
+        <div class="report-meta-item"><div class="rml">भरे हुए</div><div class="rmv" id="rm-filled" style="color:var(--accent3)">0</div></div>
+        <div class="report-meta-item"><div class="rml">खाली</div><div class="rmv" id="rm-pending" style="color:var(--accent)">7,418</div></div>
+        <div class="report-meta-item"><div class="rml">पूर्णता</div><div class="rmv" id="rm-pct" style="color:var(--accent2)">0%</div></div>
+      </div>
+    </div>
+
+    <div class="export-bar">
+      <button class="btn-export" onclick="exportCSV()">⬇️ CSV डाउनलोड करें</button>
+      <button class="btn-export" onclick="window.print()">🖨️ प्रिंट करें</button>
+    </div>
+
+    <div class="report-section">
+      <h2>📍 ब्लॉक-वार सारांश</h2>
+      <div class="report-table-wrap">
+        <table class="report-table">
+          <thead>
+            <tr><th>ब्लॉक</th><th>कुल सदस्य</th><th>आधार भरे</th><th>एनरोलमेंट भरे</th><th>रिमार्क मात्र</th><th>खाली</th><th>पूर्णता %</th></tr>
+          </thead>
+          <tbody id="rpt-block"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="report-section">
+      <h2>🏘️ ग्राम पंचायत-वार सारांश (शीर्ष 30)</h2>
+      <div class="report-table-wrap">
+        <table class="report-table">
+          <thead>
+            <tr><th>ब्लॉक</th><th>ग्राम पंचायत</th><th>कुल</th><th>भरे</th><th>खाली</th><th>%</th></tr>
+          </thead>
+          <tbody id="rpt-gp"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="report-section">
+      <h2>✅ भरे हुए रिकॉर्ड</h2>
+      <div class="report-table-wrap">
+        <table class="report-table">
+          <thead>
+            <tr><th>क्र.</th><th>ब्लॉक</th><th>गाँव</th><th>सदस्य</th><th>प्रकार</th><th>नंबर / रिमार्क</th></tr>
+          </thead>
+          <tbody id="rpt-filled"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal" style="display:none" onclick="closeModalOverlay(event)">
+  <div class="modal">
+    <div class="modal-head">
+      <div>
+        <h2 id="modal-title">आधार जानकारी भरें</h2>
+        <div class="modal-person" id="modal-person"></div>
+      </div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="info-grid" id="modal-info"></div>
+
+      <div class="form-group">
+        <div class="form-label">जानकारी प्रकार चुनें</div>
+        <div class="radio-group">
+          <div class="radio-opt" id="opt-aadhaar" onclick="selectType('aadhaar')">
+            <div class="radio-icon">🪪</div>
+            <div class="radio-title">आधार कार्ड</div>
+            <div class="radio-sub">12 अंक</div>
+          </div>
+          <div class="radio-opt" id="opt-enrollment" onclick="selectType('enrollment')">
+            <div class="radio-icon">📝</div>
+            <div class="radio-title">एनरोलमेंट नंबर</div>
+            <div class="radio-sub">28 अंक</div>
+          </div>
+          <div class="radio-opt" id="opt-remark" onclick="selectType('remark')">
+            <div class="radio-icon">💬</div>
+            <div class="radio-title">रिमार्क</div>
+            <div class="radio-sub">कोई टिप्पणी</div>
+          </div>
+        </div>
+      </div>
+
+      <div id="input-aadhaar" style="display:none">
+        <div class="form-group">
+          <label class="form-label">आधार कार्ड नंबर <span class="required">*</span></label>
+          <input type="tel" class="form-input" id="inp-aadhaar" maxlength="12" placeholder="XXXX XXXX XXXX" oninput="validateAadhaar()">
+          <div class="form-hint">केवल 12 अंक दर्ज करें (बिना स्पेस)</div>
+          <div class="char-count" id="cc-aadhaar"><span class="char-no">0/12</span></div>
+        </div>
+      </div>
+
+      <div id="input-enrollment" style="display:none">
+        <div class="form-group">
+          <label class="form-label">एनरोलमेंट नंबर <span class="required">*</span></label>
+          <input type="tel" class="form-input" id="inp-enrollment" maxlength="28" placeholder="XXXX/XXXXX/XXXXXXXX" oninput="validateEnrollment()">
+          <div class="form-hint">28 अंक दर्ज करें (उदा: 1234/56789/12345678)</div>
+          <div class="char-count" id="cc-enrollment"><span class="char-no">0/28</span></div>
+        </div>
+      </div>
+
+      <div id="input-remark" style="display:none">
+        <div class="form-group">
+          <label class="form-label">रिमार्क</label>
+          <textarea class="form-input" id="inp-remark" placeholder="यहाँ टिप्पणी लिखें..."></textarea>
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-cancel" onclick="closeModal()">रद्द करें</button>
+      <button class="btn btn-save" id="btn-save" onclick="saveEntry()" disabled>💾 सहेजें</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+
+    <script src="config.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
